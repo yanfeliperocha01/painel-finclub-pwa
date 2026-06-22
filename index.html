@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Painel Finclub</title>
+<link rel="manifest" href="/manifest.json">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f2328">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Finclub">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="icon" href="/icon-192.png">
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 20px 24px 48px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #f7f7f8;
+    color: #1f2328;
+  }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  h2 { font-size: 15px; margin: 0 0 10px; }
+  .subtitle { color: #57606a; font-size: 13px; margin-bottom: 14px; }
+  .disclaimer {
+    background: #fff8e6; border: 1px solid #f0d999; color: #6b5500;
+    font-size: 12px; padding: 8px 12px; border-radius: 8px; margin-bottom: 18px;
+  }
+  .summary { display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
+  .pill {
+    background: #fff; border: 1px solid #e2e4e8; border-radius: 999px;
+    padding: 6px 14px; font-size: 12px; font-weight: 600; color: #444;
+  }
+  .pill.alta { border-color: #f3b3ab; color: #b3261e; background: #fdeceb; }
+
+  section.block { margin-bottom: 26px; }
+
+  table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
+  thead th {
+    text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .04em;
+    color: #6b7280; background: #f1f2f4; padding: 10px 12px; border-bottom: 1px solid #e5e7eb;
+  }
+  tbody td { padding: 12px; font-size: 13.5px; border-bottom: 1px solid #eef0f2; vertical-align: top; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr.done { opacity: 0.5; }
+  .ativo { font-weight: 700; white-space: nowrap; }
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .badge.compra { background: #e3f6e8; color: #1a7d3a; }
+  .badge.venda { background: #fbe7e6; color: #b3261e; }
+  .badge.manter, .badge.aguardar { background: #eef0f4; color: #51596b; }
+  .urg { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .urg.alta { background: #fbe7e6; color: #b3261e; }
+  .urg.media { background: #fff3da; color: #93620a; }
+  .urg.baixa { background: #eef0f4; color: #51596b; }
+  .status-select {
+    font-size: 12px; padding: 4px 8px; border-radius: 6px; border: 1px solid #d8dadf; background: #fff; color: #1f2328;
+  }
+  .status-select.executado { border-color: #1a7d3a; color: #1a7d3a; }
+  .status-select.ignorado { border-color: #9aa1ab; color: #6b7280; }
+
+  details.cat-details { margin-bottom: 14px; background: transparent; }
+  details.cat-details summary {
+    cursor: pointer; font-size: 14px; font-weight: 700; color: #1f2328; padding: 10px 14px;
+    background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; list-style: none;
+  }
+  details.cat-details summary::-webkit-details-marker { display: none; }
+  details.cat-details summary .cat-source { display:block; font-size: 11.5px; font-weight: 400; color: #8a8f98; margin-top: 2px; }
+  details.cat-details[open] summary { border-radius: 10px 10px 0 0; border-bottom: none; }
+  details.cat-details .cat-table-wrap { border: 1px solid #e5e7eb; border-top: none; border-radius: 0 0 10px 10px; overflow: hidden; }
+  details.cat-details .cat-table-wrap table { border-radius: 0; box-shadow: none; }
+
+  details.hist-details { margin-top: 24px; }
+  details.hist-details summary { cursor: pointer; font-size: 13px; font-weight: 600; color: #3a4250; padding: 6px 0; }
+  .hist-block { margin: 10px 0 18px; padding: 12px; background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; }
+  .hist-date { font-size: 12px; font-weight: 700; color: #444; margin-bottom: 6px; }
+  .hist-cat { font-size: 11.5px; font-weight: 700; color: #6b7280; margin: 8px 0 2px; text-transform: uppercase; letter-spacing: .03em; }
+  .hist-row { font-size: 12.5px; padding: 4px 0; border-bottom: 1px dashed #eee; display: flex; gap: 8px; flex-wrap: wrap; }
+  .hist-row:last-child { border-bottom: none; }
+  .empty { color: #8a8f98; font-size: 13px; padding: 16px; text-align: center; }
+
+  .holdings-form {
+    display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; background: #fff;
+    border: 1px solid #e5e7eb; border-radius: 10px; padding: 12px;
+  }
+  .holdings-form input {
+    border: 1px solid #d8dadf; border-radius: 6px; padding: 8px 10px; font-size: 13px; flex: 1; min-width: 110px;
+  }
+  .holdings-form button, .btn-remove, #qaSubmit {
+    background: #1f2328; color: #fff; border: none; border-radius: 6px; padding: 8px 16px;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .btn-remove { background: #fff; color: #b3261e; border: 1px solid #f3b3ab; padding: 5px 10px; font-size: 12px; }
+  .reco-block { margin-bottom: 6px; }
+  .reco-block:last-child { margin-bottom: 0; }
+  .reco-cat { color: #6b7280; font-size: 11px; }
+  .reco-just { font-size: 12.5px; }
+  .no-reco { color: #8a8f98; font-size: 12.5px; }
+
+  .qa-box { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 16px; }
+  .qa-hint { color: #6b7280; font-size: 12.5px; margin: 0 0 10px; }
+  #qaInput { width: 100%; min-height: 70px; border: 1px solid #d8dadf; border-radius: 8px; padding: 10px; font-size: 13.5px; font-family: inherit; resize: vertical; }
+  #qaSubmit { margin-top: 10px; }
+  .qa-loading { margin-top: 12px; color: #8a8f98; font-size: 13px; }
+  .qa-error { margin-top: 12px; color: #b3261e; font-size: 13px; }
+  .qa-response { margin-top: 14px; background: #f7f7f8; border-radius: 8px; padding: 12px 14px; font-size: 13.5px; line-height: 1.5; }
+  .qa-history-item { margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px dashed #e5e7eb; }
+  .qa-history-item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+
+  footer { margin-top: 26px; font-size: 11.5px; color: #9aa1ab; }
+
+  .stale-banner {
+    background: #fff3da; border: 1px solid #e8c478; color: #6b5500;
+    font-size: 12.5px; padding: 10px 12px; border-radius: 8px; margin-bottom: 14px; font-weight: 600;
+  }
+
+  .novidades-box {
+    background: #eafbf0; border: 1px solid #b6e8c6; border-radius: 10px;
+    padding: 14px 16px; margin-bottom: 18px;
+  }
+  .novidades-box h2 { color: #1a7d3a; }
+  .novidade-item { padding: 8px 0; border-bottom: 1px dashed #cdeed9; font-size: 13px; }
+  .novidade-item:last-child { border-bottom: none; }
+  .novidade-item .ativo { margin-right: 6px; }
+  .novidade-item .reco-cat { color: #51843f; }
+
+  .upside { display: inline-block; margin-top: 4px; font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+  .upside.pos { background: #e3f6e8; color: #1a7d3a; }
+  .upside.neg { background: #fbe7e6; color: #b3261e; }
+
+  .quote-cell { font-size: 12.5px; }
+  .quote-cell .qval { font-weight: 700; }
+  .quote-cell .qchg.pos { color: #1a7d3a; }
+  .quote-cell .qchg.neg { color: #b3261e; }
+  .quote-cell .qerr { color: #9aa1ab; font-size: 11.5px; }
+
+  .cat-link { font-size: 11px; color: #3a7dde; text-decoration: none; margin-left: 6px; }
+  .cat-link:hover { text-decoration: underline; }
+
+  .row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .btn-edit { background: #fff; color: #1f2328; border: 1px solid #d8dadf; padding: 5px 10px; font-size: 12px; border-radius: 6px; cursor: pointer; }
+  .holdings-form.editing { border-color: #3a7dde; background: #f3f7fe; }
+  .holdings-form .edit-tag { font-size: 11.5px; color: #3a7dde; font-weight: 700; width: 100%; }
+  .btn-cancel-edit { background: none; color: #6b7280; border: none; font-size: 12px; text-decoration: underline; cursor: pointer; padding: 0; }
+
+  /* ---- Responsivo: tabelas em formato cartão em telas estreitas ---- */
+  @media (max-width: 640px) {
+    table.responsive-table thead { display: none; }
+    table.responsive-table, table.responsive-table tbody, table.responsive-table tr, table.responsive-table td {
+      display: block; width: 100%;
+    }
+    table.responsive-table tr {
+      padding: 10px 12px; border-bottom: 1px solid #eef0f2;
+    }
+    table.responsive-table tbody tr:last-child { border-bottom: none; }
+    table.responsive-table td {
+      padding: 4px 0; border-bottom: none !important;
+      display: flex; gap: 8px; align-items: flex-start;
+    }
+    table.responsive-table td[data-label]::before {
+      content: attr(data-label);
+      flex: 0 0 92px;
+      font-size: 10.5px; text-transform: uppercase; letter-spacing: .03em;
+      color: #9aa1ab; font-weight: 700; padding-top: 2px;
+    }
+    table.responsive-table td.cell-actions { justify-content: flex-end; }
+    table.responsive-table td.cell-actions::before { content: none; }
+  }
+</style>
+</head>
+<body>
+
+<h1>📊 Painel Finclub — Recomendações & Carteira</h1>
+<div class="subtitle" id="subtitle"></div>
+<div id="staleBanner"></div>
+
+<div class="disclaimer">
+  Resumo das recomendações públicas dos analistas da comunidade Finclub (Finclass), organizadas por categoria: Ações, Fundos de Investimento, Fundos Imobiliários, Internacionais, Renda Fixa e Criptoativos. Não é recomendação de investimento do Claude — é uma curadoria do que os especialistas publicaram. Decisão final é sempre sua.
+</div>
+
+<div class="summary" id="summary"></div>
+
+<div id="novidadesBox"></div>
+
+<section class="block">
+  <h2>💼 Minha carteira — o que fazer com o que você já tem</h2>
+  <div class="holdings-form">
+    <input type="text" id="hAtivo" placeholder="Ativo / fundo (ex.: PETR4, IFRA11, Bitcoin)">
+    <input type="text" id="hQtd" placeholder="Quantidade (opcional)">
+    <input type="text" id="hPreco" placeholder="Preço médio (opcional)">
+    <button id="hAdd">Adicionar à carteira</button>
+  </div>
+  <table class="responsive-table">
+    <thead>
+      <tr>
+        <th style="width:110px">Ativo</th>
+        <th style="width:90px">Qtd.</th>
+        <th style="width:100px">Preço médio</th>
+        <th style="width:110px">Cotação atual</th>
+        <th>O que os analistas disseram</th>
+        <th style="width:120px"></th>
+      </tr>
+    </thead>
+    <tbody id="portfolioRows"></tbody>
+  </table>
+</section>
+
+<section class="block">
+  <h2>📌 Recomendações por categoria</h2>
+  <div id="categories"></div>
+</section>
+
+<section class="block">
+  <div class="qa-box">
+    <h2>💬 Pergunte ao painel</h2>
+    <p class="qa-hint">Pergunte sobre qualquer recomendação dos analistas ou sobre o que fazer com um ativo da sua carteira. As respostas usam só o conteúdo já extraído do Finclub e a sua carteira cadastrada acima — não é um conselho financeiro independente.</p>
+    <textarea id="qaInput" placeholder="Ex.: Devo vender minhas ações do Banco ABC? O que disseram sobre o IFRA11 na última live?"></textarea>
+    <br>
+    <button id="qaSubmit">Perguntar</button>
+    <div id="qaAnswer"></div>
+  </div>
+</section>
+
+<details class="hist-details" id="histDetails">
+  <summary>Histórico de dias anteriores</summary>
+  <div id="histContent"></div>
+</details>
+
+<footer id="footer"></footer>
+
+<script>
+// ---- Base de conhecimento (atualizada pela rotina diária) ----
+const KB = {
+  date: "2026-06-22",
+  categories: [
+    {
+      id: "acoes",
+      label: "Ações",
+      icon: "💰",
+      sourceLabel: "Espaço \"Ações\" · Analista Evandro Medeiros — Resumão da Live de 16/06/2026",
+      sourceUrl: null,
+      lastUpdated: "2026-06-22",
+      rows: [
+        { ativo: "PRIO3", mov: "compra", movLabel: "Compra", just: "Valor justo estimado em R$ 79,25 mesmo com a queda do Brent; cotação recuou de R$58 para R$55 e, segundo o analista, já é \"muito barata\" mesmo a R$40 — chamada como a maior oportunidade da carteira.", urg: "alta" },
+        { ativo: "BRBI11", mov: "compra", movLabel: "Compra/Manter", just: "Queda recente é vista como fluxo de estrangeiros sem fundamento; ROIC muito superior e dividend yield estimado em 10–11%. Recomendada a troca de Banco ABC por essa posição.", urg: "alta" },
+        { ativo: "ITSA4", mov: "compra", movLabel: "Compra", just: "Preço justo estimado em R$ 12,74, negociando com desconto. Fim da tributação de JCP na holding em janeiro/2027 deve destravar valor.", urg: "media" },
+        { ativo: "FESA4", mov: "compra", movLabel: "Compra/Manter", just: "Recuperação dos preços das ferroligas no 2T26; yield de 11,2% nos últimos 12 meses mesmo na baixa do ciclo, com dólar favorável.", urg: "media" },
+        { ativo: "WIZC3", mov: "compra", movLabel: "Compra", just: "Aproveitar a queda para aumentar posição em empresa \"leve em ativos\", segundo o analista.", urg: "media" },
+        { ativo: "KEPL3", mov: "compra", movLabel: "Compra", just: "Caixa líquido e acesso a crédito subsidiado; melhor posicionada para a retomada do agro apesar do ano difícil para grãos.", urg: "media" },
+        { ativo: "Banco ABC", mov: "venda", movLabel: "Venda", just: "Trocar por BRBI11 — ROIC muito mais alto e modelo de negócio de serviços mais rentável.", urg: "media" },
+        { ativo: "Brava", mov: "venda", movLabel: "Venda", just: "Histórico de gestão ruim e hedges mal feitos. Vale realizar o prejuízo (usar o crédito tributário) e migrar para Prio.", urg: "media" },
+        { ativo: "BBAS3", mov: "aguardar", movLabel: "Aguardar", just: "Resultado fraco no 1T26; inadimplência do agronegócio pesa no curto prazo. Analista \"esperaria\" antes de comprar.", urg: "baixa" },
+        { ativo: "POMO4", mov: "aguardar", movLabel: "Aguardar", just: "Ação no topo do ciclo segundo o analista; preferível esperar uma baixa para comprar.", urg: "baixa" },
+        { ativo: "VIVT3", mov: "manter", movLabel: "Manter", just: "Empresa sólida, mas sem oportunidade óbvia de compra no preço atual. Quem já tem pode manter, sem novos aportes.", urg: "baixa" },
+        { ativo: "GMAT3", mov: "manter", movLabel: "Manter", just: "Resultado fraco do 1T26 visto como problema pontual (não estrutural); analista mantém otimismo para 2026/2027.", urg: "baixa" }
+      ]
+    },
+    {
+      id: "fundos-investimento",
+      label: "Fundos de Investimento",
+      icon: "🏦",
+      sourceLabel: "Espaço \"Fundos de Investimento\" · Analistas Rodrigo Xavier / Matheus Nascimento — Resumão da Live de 17/06/2026",
+      sourceUrl: null,
+      lastUpdated: "2026-06-22",
+      rows: [
+        { ativo: "SPX Patriot", mov: "compra", movLabel: "Compra (nova)", just: "Nova recomendação: fundo de ações Long Only com histórico de superar o Ibovespa e equipe de análise macro/micro robusta.", urg: "alta" },
+        { ativo: "CPTI11", mov: "compra", movLabel: "Compra", just: "Troca tática recomendada no lugar do IFRA11. Se o patrimônio for grande, fracionar a troca em 2 ou 3 vezes para evitar preço de saída ruim.", urg: "media" },
+        { ativo: "Indie", mov: "venda", movLabel: "Venda/Saiu", just: "Encerrada a recomendação por deterioração qualitativa da gestão.", urg: "media" },
+        { ativo: "Bogari", mov: "venda", movLabel: "Venda/Saiu", just: "Saiu da lista de aprovados — não é problema do fundo, é reotimização do foco da equipe em nomes com maior potencial de retorno agora.", urg: "baixa" },
+        { ativo: "Dahlia", mov: "aguardar", movLabel: "Aguardar", just: "Retirado da carteira-base (mas continua aprovado) para dar espaço a ativos que buscam superar o Ibovespa de forma mais incisiva. Quem já tem pode manter, sem novos aportes.", urg: "baixa" },
+        { ativo: "IFRA11", mov: "manter", movLabel: "Manter", just: "Saiu de algumas faixas de carteira (substituído por CPTI11), mas continua \"Aprovado\" e é gerido por equipe excelente do Itaú. Quem confia na gestão pode manter.", urg: "baixa" },
+        { ativo: "Ace Capital", mov: "manter", movLabel: "Manter", just: "Fundo de menor volatilidade, indicado para carteiras menores. Não é obrigatório vender; o ideal é equilibrar com Absolute Vertex/Kinea Atlas conforme o patrimônio cresce.", urg: "baixa" },
+        { ativo: "Legacy", mov: "aguardar", movLabel: "Aguardar", just: "Underperformance recente por apostas erradas em commodities, mas qualitativo da casa ainda é visto como bom. Equipe da Finclass terá nova conversa com a gestão para entender o plano de recuperação.", urg: "media" }
+      ]
+    },
+    {
+      id: "fundos-imobiliarios",
+      label: "Fundos Imobiliários",
+      icon: "🏨",
+      sourceLabel: "Espaço \"Fundos Imobiliários\" · Analistas Ricardo Figueiredo / Ted Duarte — Resumão da Live de 18/06/2026",
+      sourceUrl: null,
+      lastUpdated: "2026-06-22",
+      rows: [
+        { ativo: "PVBI11", mov: "compra", movLabel: "Compra", just: "Valor por m² de alta qualidade muito descontado e sem alavancagem. Aporte faz sentido se a posição estiver abaixo do percentual-alvo na carteira — sem concentrar demais.", urg: "media" },
+        { ativo: "LVBI11", mov: "venda", movLabel: "Venda/Reduzir", just: "Estava \"esticado\" frente ao PVBI; parte da posição foi trocada taticamente. O fundo está em processo de fusão e será incorporado pelo HGLG11.", urg: "media" },
+        { ativo: "PATL11", mov: "aguardar", movLabel: "Aguardar", just: "Cotas deixaram de ser negociadas em 11/05; ativos sendo absorvidos pelo HGLG11 (trâmite até julho/2026). Visão da equipe é positiva — cota subiu de ~R$40-50 para a casa dos R$65 no anúncio.", urg: "media" },
+        { ativo: "GARE11", mov: "aguardar", movLabel: "Aguardar", just: "Queda combina recuperação judicial do GPA (locatário), pressão de venda por emissão de novas cotas e cenário macro negativo para fundos de tijolo. Vale monitorar antes de decidir.", urg: "media" },
+        { ativo: "RBRX11", mov: "manter", movLabel: "Manter", just: "Em processo de reciclagem de portfólio, aumentando exposição a CRIs. Complementa o CPTS11 trazendo equilíbrio entre crédito e renda urbana.", urg: "baixa" },
+        { ativo: "CPTS11", mov: "manter", movLabel: "Manter", just: "Fundo multiestratégia aproveitando o momento para aumentar a posição em cotas de outros FIIs. Complementa o RBRX11.", urg: "baixa" },
+        { ativo: "TRXF11", mov: "manter", movLabel: "Manter", just: "Sequência de fatos relevantes de aquisição de imóveis (incl. prédio corporativo locado ao IBMEC), indicando fundamento operacional positivo.", urg: "baixa" }
+      ]
+    },
+    {
+      id: "internacionais",
+      label: "Internacionais",
+      icon: "💵",
+      sourceLabel: "Espaço \"Internacionais\" · Analista Felipe Arrais — Resumão da Live de 17/06/2026",
+      sourceUrl: null,
+      lastUpdated: "2026-06-22",
+      rows: [
+        { ativo: "WRLD11", mov: "compra", movLabel: "Compra", just: "ETF central da carteira internacional (~60% de exposição aos EUA, mas diversificado globalmente). Recomendado como primeira peça para quem está montando a posição internacional pouco a pouco.", urg: "media" },
+        { ativo: "USDB11", mov: "compra", movLabel: "Compra", just: "ETF de renda fixa internacional indicado como segunda peça da alocação, após o WRLD11, para quem está construindo a carteira com aportes pequenos e mensais.", urg: "baixa" },
+        { ativo: "Ações individuais no exterior (ex.: Eli Lilly, Google, Apple, Amazon)", mov: "aguardar", movLabel: "Aguardar/Avaliar", just: "A casa não faz valuation ou define preço-alvo de ações individuais; a recomendação geral é substituir stock picking por ETFs de índice amplo, já que é estatisticamente difícil bater o mercado de forma consistente.", urg: "baixa" },
+        { ativo: "Fundos de renda fixa internacional em dólar (Pimco, Oaktree)", mov: "aguardar", movLabel: "Aguardar/Avaliar", just: "Mudança estrutural recente na carteira: redução do peso de renda fixa internacional em favor de renda variável. Resgate para migrar de corretora (ex.: para Avenue) deve pesar custos de remessa e corretagem antes de decidir.", urg: "baixa" }
+      ]
+    },
+    {
+      id: "renda-fixa",
+      label: "Renda Fixa",
+      icon: "💳",
+      sourceLabel: "Espaço \"Renda Fixa\" · Analista Eduardo Perez — Resumão da Live de 15/06/2026",
+      sourceUrl: null,
+      lastUpdated: "2026-06-22",
+      rows: [
+        { ativo: "CPTI11", mov: "compra", movLabel: "Compra", just: "Entrou na carteira de renda fixa para reduzir a volatilidade geral, em parte no lugar do JURO11.", urg: "media" },
+        { ativo: "JURO11", mov: "manter", movLabel: "Manter", just: "Percentual reduzido na carteira recomendada, mas quem tem perfil mais arrojado pode manter a posição. É FI-Infra isento de Imposto de Renda.", urg: "baixa" },
+        { ativo: "IFRA11", mov: "manter", movLabel: "Manter", just: "Saiu da faixa de carteira recomendada, mas é isento de IR e pode ser mantido com transição gradual para o CPTI11, aproveitando uma melhora futura de preço.", urg: "baixa" },
+        { ativo: "Tesouro IPCA+ 2055 (vencimentos muito longos)", mov: "aguardar", movLabel: "Aguardar/Avaliar", just: "Para quem tem horizonte de uso do dinheiro próximo (ex.: aposentar em 2028), o IPCA+ 2032 é mais seguro — o título de 2055 sofre muito mais marcação a mercado.", urg: "baixa" }
+      ]
+    },
+    {
+      id: "cripto",
+      label: "Criptoativos",
+      icon: "🧩",
+      sourceLabel: "Espaço \"Criptoativos\" · Analista Thales Inada — Resumão da Live de 19/06/2026",
+      sourceUrl: null,
+      lastUpdated: "2026-06-22",
+      rows: [
+        { ativo: "Bitcoin (BTC)", mov: "manter", movLabel: "Manter/Acumular", just: "Continua sendo o foco principal da estratégia em cripto neste ciclo de baixa; acumulação via DCA e autocustódia (cold wallet) é a recomendação para quem já tem posição.", urg: "media" },
+        { ativo: "Altcoins (ETH, SOL e similares)", mov: "aguardar", movLabel: "Aguardar", just: "Em ciclos de baixa do Bitcoin, 99% das altcoins performam pior que o BTC. Recuperação consistente das altcoins só é esperada a partir de 2028 — evitar novos aportes agora.", urg: "media" },
+        { ativo: "HTEK11 / NUCL11", mov: "compra", movLabel: "Compra (substituição)", just: "Usados taticamente para substituir altcoins na carteira recomendada, como ativos descorrelacionados do ciclo de baixa do cripto.", urg: "baixa" },
+        { ativo: "ETFs de Bitcoin à vista (exterior)", mov: "aguardar", movLabel: "Aguardar", just: "Saídas constantes de capital institucional desde a máxima de outubro, sinal de que o investidor institucional ainda trata cripto como ativo de alto risco no cenário atual.", urg: "baixa" }
+      ]
+    }
+  ]
+};
+
+// ---- Persistência local ----
+const STORE_KEY = "finclub_panel_state_v2";
+const PORTFOLIO_KEY = "finclub_portfolio_v1";
+
+function loadState() {
+  try { return JSON.parse(localStorage.getItem(STORE_KEY)) || { byDate: {} }; }
+  catch (e) { return { byDate: {} }; }
+}
+function saveState(state) { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+
+function loadPortfolio() {
+  try { return JSON.parse(localStorage.getItem(PORTFOLIO_KEY)) || []; }
+  catch (e) { return []; }
+}
+function savePortfolio(p) { localStorage.setItem(PORTFOLIO_KEY, JSON.stringify(p)); }
+
+const state = loadState();
+if (!state.byDate[KB.date]) state.byDate[KB.date] = { categories: {} };
+const todayBucket = state.byDate[KB.date];
+KB.categories.forEach(cat => {
+  if (!todayBucket.categories[cat.id]) {
+    todayBucket.categories[cat.id] = { source: cat.sourceLabel, label: cat.label, items: {} };
+  }
+});
+
+function rowKey(r) { return r.ativo + "|" + r.mov; }
+
+function statusOf(catId, r) {
+  const bucket = todayBucket.categories[catId];
+  return (bucket && bucket.items[rowKey(r)]) || "pendente";
+}
+
+function setStatus(catId, r, val) {
+  todayBucket.categories[catId].items[rowKey(r)] = val;
+  saveState(state);
+  renderCategories();
+}
+
+function fmtDate(iso) {
+  const [y, m, d] = iso.split("-");
+  return d + "/" + m + "/" + y;
+}
+
+// ---- Configuração opcional: token gratuito da brapi.dev para cotação em tempo real ----
+// Sem token, só funciona para os tickers de teste da API (PETR4, VALE3, MGLU3, ITUB4).
+// Para cotação real dos seus ativos, crie uma conta gratuita em https://brapi.dev e cole o token aqui.
+const BRAPI_TOKEN = "";
+const TICKER_RE = /^[A-Z]{4}\d{1,2}$/;
+const quoteCache = {};
+
+async function fetchQuote(ticker) {
+  if (quoteCache[ticker]) return quoteCache[ticker];
+  if (!TICKER_RE.test(ticker)) return null;
+  try {
+    const url = "https://brapi.dev/api/quote/" + encodeURIComponent(ticker) +
+      (BRAPI_TOKEN ? "?token=" + encodeURIComponent(BRAPI_TOKEN) : "");
+    const res = await fetch(url);
+    if (!res.ok) return null;
+    const data = await res.json();
+    const item = data && Array.isArray(data.results) && data.results[0];
+    if (!item || item.regularMarketPrice == null) return null;
+    const q = { price: item.regularMarketPrice, changePct: item.regularMarketChangePercent || 0 };
+    quoteCache[ticker] = q;
+    return q;
+  } catch (e) {
+    return null;
+  }
+}
+
+function parsePriceBR(s) {
+  if (!s) return null;
+  const cleaned = s.toString().replace(/[^\d,.\-]/g, "");
+  if (!cleaned) return null;
+  const n = parseFloat(cleaned.replace(/\./g, "").replace(",", "."));
+  return isNaN(n) ? null : n;
+}
+
+function extractFairPrice(text) {
+  if (!text) return null;
+  const m = text.match(/(?:valor justo|pre[cç]o justo|pre[cç]o[- ]alvo)[^R$\d]{0,20}R\$\s?([\d.,]+)/i);
+  if (!m) return null;
+  return parsePriceBR(m[1]);
+}
+
+function daysSince(iso) {
+  const [y, m, d] = iso.split("-").map(Number);
+  const ref = new Date(y, m - 1, d);
+  const now = new Date();
+  const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((todayMidnight - ref) / 86400000);
+}
+
+function normalize(s) {
+  return (s || "").toString().trim().toUpperCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+}
+
+function findMatches(query) {
+  const q = normalize(query);
+  if (!q) return [];
+  const matches = [];
+  KB.categories.forEach(cat => {
+    cat.rows.forEach(r => {
+      const a = normalize(r.ativo);
+      if (a === q || a.includes(q) || q.includes(a)) {
+        matches.push({ cat, row: r });
+      }
+    });
+  });
+  return matches;
+}
+
+// ---- Render: cabeçalho/resumo ----
+function renderHeader() {
+  document.getElementById("subtitle").textContent =
+    "Atualizado em " + fmtDate(KB.date) + " · " + KB.categories.length + " categorias do Finclub monitoradas";
+
+  let total = 0, alta = 0;
+  KB.categories.forEach(cat => { total += cat.rows.length; alta += cat.rows.filter(r => r.urg === "alta").length; });
+
+  document.getElementById("summary").innerHTML =
+    `<span class="pill">${total} recomendações ativas</span>` +
+    (alta ? `<span class="pill alta">${alta} de urgência alta</span>` : "") +
+    `<span class="pill">${loadPortfolio().length} ativos na sua carteira</span>`;
+
+  document.getElementById("footer").textContent =
+    "Painel gerado a partir das discussões públicas do Finclub. Marcações de status e carteira ficam salvas neste navegador.";
+
+  renderStaleBanner();
+}
+
+// ---- Render: aviso de painel desatualizado ----
+function renderStaleBanner() {
+  const el = document.getElementById("staleBanner");
+  const d = daysSince(KB.date);
+  el.innerHTML = (d >= 2)
+    ? `<div class="stale-banner">⚠️ Este painel não é atualizado há ${d} dias (última atualização: ${fmtDate(KB.date)}). Pode ser que a rotina diária tenha encontrado algum problema — vale checar.</div>`
+    : "";
+}
+
+// ---- Render: ativos da carteira com novidade na rodada de hoje ----
+function renderNovidades() {
+  const el = document.getElementById("novidadesBox");
+  const portfolio = loadPortfolio();
+  const items = [];
+  portfolio.forEach(h => {
+    findMatches(h.ativo).forEach(m => {
+      if (m.cat.lastUpdated === KB.date) items.push({ holding: h, match: m });
+    });
+  });
+  if (!items.length) { el.innerHTML = ""; return; }
+  el.innerHTML = `
+    <div class="novidades-box">
+      <h2>🔔 Seus ativos com novidade hoje</h2>
+      ${items.map(it => `
+        <div class="novidade-item">
+          <span class="ativo">${it.holding.ativo}</span>
+          <span class="badge ${it.match.row.mov}">${it.match.row.movLabel}</span>
+          <span class="urg ${it.match.row.urg}">${it.match.row.urg === "alta" ? "Alta" : it.match.row.urg === "media" ? "Média" : "Baixa"}</span>
+          <span class="reco-cat">· ${it.match.cat.label}</span>
+          <div class="reco-just">${it.match.row.just}</div>
+        </div>`).join("")}
+    </div>`;
+}
+
+// ---- Render: categorias ----
+function renderCategories() {
+  const wrap = document.getElementById("categories");
+  wrap.innerHTML = "";
+  KB.categories.forEach((cat, idx) => {
+    const details = document.createElement("details");
+    details.className = "cat-details";
+    if (idx === 0) details.open = true;
+
+    const summary = document.createElement("summary");
+    const linkHtml = cat.sourceUrl
+      ? ` <a class="cat-link" href="${cat.sourceUrl}" target="_blank" rel="noopener" onclick="event.stopPropagation()">ver post original ↗</a>`
+      : "";
+    summary.innerHTML = `${cat.icon} ${cat.label} <span class="cat-source">${cat.sourceLabel}${linkHtml}</span>`;
+    details.appendChild(summary);
+
+    const tableWrap = document.createElement("div");
+    tableWrap.className = "cat-table-wrap";
+    const table = document.createElement("table");
+    table.className = "responsive-table";
+    table.innerHTML = `
+      <thead>
+        <tr>
+          <th style="width:140px">Ativo</th>
+          <th style="width:120px">Movimento</th>
+          <th>Justificativa</th>
+          <th style="width:90px">Urgência</th>
+          <th style="width:140px">Sua ação</th>
+        </tr>
+      </thead>
+      <tbody></tbody>`;
+    const tbody = table.querySelector("tbody");
+
+    cat.rows.forEach(r => {
+      const st = statusOf(cat.id, r);
+      const tr = document.createElement("tr");
+      if (st !== "pendente") tr.className = "done";
+      tr.innerHTML = `
+        <td class="ativo" data-label="Ativo">${r.ativo}</td>
+        <td data-label="Movimento"><span class="badge ${r.mov}">${r.movLabel}</span></td>
+        <td data-label="Justificativa">${r.just}</td>
+        <td data-label="Urgência"><span class="urg ${r.urg}">${r.urg === "alta" ? "Alta" : r.urg === "media" ? "Média" : "Baixa"}</span></td>
+        <td class="cell-actions" data-label="Sua ação">
+          <select class="status-select ${st}" data-cat="${cat.id}" data-key="${rowKey(r)}">
+            <option value="pendente" ${st==="pendente"?"selected":""}>Pendente</option>
+            <option value="executado" ${st==="executado"?"selected":""}>Executado</option>
+            <option value="ignorado" ${st==="ignorado"?"selected":""}>Ignorado</option>
+          </select>
+        </td>`;
+      tbody.appendChild(tr);
+    });
+
+    tableWrap.appendChild(table);
+    details.appendChild(tableWrap);
+    wrap.appendChild(details);
+
+    tbody.querySelectorAll("select.status-select").forEach(sel => {
+      sel.addEventListener("change", e => {
+        const catId = e.target.dataset.cat;
+        const r = KB.categories.find(c => c.id === catId).rows.find(x => rowKey(x) === e.target.dataset.key);
+        setStatus(catId, r, e.target.value);
+      });
+    });
+  });
+
+  renderHistory();
+}
+
+// ---- Render: histórico ----
+function renderHistory() {
+  const dates = Object.keys(state.byDate).filter(d => d !== KB.date).sort().reverse();
+  const el = document.getElementById("histContent");
+  if (!dates.length) {
+    el.innerHTML = '<div class="empty">Sem histórico ainda — volte aqui nos próximos dias.</div>';
+    return;
+  }
+  el.innerHTML = dates.map(d => {
+    const bucket = state.byDate[d];
+    const cats = bucket.categories || { acoes: bucket }; // compat com formato antigo (v1)
+    const blocks = Object.entries(cats).map(([catId, catBucket]) => {
+      const items = Object.entries(catBucket.items || {});
+      if (!items.length) return "";
+      const rowsHtml = items.map(([k, v]) => `<div class="hist-row"><strong>${k.split("|")[0]}</strong> — ${v}</div>`).join("");
+      return `<div class="hist-cat">${catBucket.label || catId}</div>${rowsHtml}`;
+    }).join("");
+    return `<div class="hist-block"><div class="hist-date">${fmtDate(d)}</div>${blocks || '<div class="hist-row">Nenhuma marcação registrada</div>'}</div>`;
+  }).join("");
+}
+
+// ---- Render: carteira / cruzamento ----
+function renderPortfolio() {
+  const portfolio = loadPortfolio();
+  const tbody = document.getElementById("portfolioRows");
+  tbody.innerHTML = "";
+
+  if (!portfolio.length) {
+    tbody.innerHTML = '<tr><td colspan="6" class="empty">Adicione seus ativos acima para ver o que os analistas do Finclub recomendam para cada um deles.</td></tr>';
+    renderNovidades();
+    return;
+  }
+
+  portfolio.forEach(h => {
+    const matches = findMatches(h.ativo);
+    const recoHtml = matches.length
+      ? matches.map(m => `
+          <div class="reco-block">
+            <span class="badge ${m.row.mov}">${m.row.movLabel}</span>
+            <span class="urg ${m.row.urg}">${m.row.urg === "alta" ? "Alta" : m.row.urg === "media" ? "Média" : "Baixa"}</span>
+            <span class="reco-cat">· ${m.cat.label}</span>
+            <div class="reco-just">${m.row.just}</div>
+          </div>`).join("")
+      : '<span class="no-reco">Sem recomendação recente nas discussões do Finclub para este ativo.</span>';
+
+    let upsideHtml = "";
+    const precoNum = parsePriceBR(h.preco);
+    if (precoNum) {
+      for (const m of matches) {
+        const fair = extractFairPrice(m.row.just);
+        if (fair) {
+          const pct = ((fair - precoNum) / precoNum) * 100;
+          const sign = pct >= 0 ? "pos" : "neg";
+          upsideHtml = `<div class="upside ${sign}">${pct >= 0 ? "Upside estimado" : "Acima do preço justo"}: ${pct >= 0 ? "+" : ""}${pct.toFixed(1)}%</div>`;
+          break;
+        }
+      }
+    }
+
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td class="ativo" data-label="Ativo">${h.ativo}</td>
+      <td data-label="Qtd.">${h.qtd || "—"}</td>
+      <td data-label="Preço médio">${h.preco || "—"}</td>
+      <td class="quote-cell" data-label="Cotação atual" id="quote-${h.id}">—</td>
+      <td data-label="Analistas">${recoHtml}${upsideHtml}</td>
+      <td class="cell-actions" data-label="">
+        <div class="row-actions">
+          <button class="btn-edit" data-id="${h.id}">Editar</button>
+          <button class="btn-remove" data-id="${h.id}">Remover</button>
+        </div>
+      </td>`;
+    tbody.appendChild(tr);
+  });
+
+  tbody.querySelectorAll(".btn-remove").forEach(btn => {
+    btn.addEventListener("click", e => {
+      const id = e.target.dataset.id;
+      const updated = loadPortfolio().filter(h => String(h.id) !== String(id));
+      savePortfolio(updated);
+      renderPortfolio();
+      renderHeader();
+    });
+  });
+
+  tbody.querySelectorAll(".btn-edit").forEach(btn => {
+    btn.addEventListener("click", e => {
+      const id = e.target.dataset.id;
+      const h = loadPortfolio().find(x => String(x.id) === String(id));
+      if (h) startEditHolding(h);
+    });
+  });
+
+  portfolio.forEach(h => {
+    const ticker = normalize(h.ativo).replace(/\s+/g, "");
+    const cell = document.getElementById("quote-" + h.id);
+    if (!cell) return;
+    if (!TICKER_RE.test(ticker)) { cell.innerHTML = '<span class="qerr">—</span>'; return; }
+    fetchQuote(ticker).then(q => {
+      if (!q) { cell.innerHTML = '<span class="qerr">indisponível</span>'; return; }
+      const chgSign = q.changePct >= 0 ? "pos" : "neg";
+      cell.innerHTML = `<span class="qval">R$ ${q.price.toFixed(2)}</span> <span class="qchg ${chgSign}">${q.changePct >= 0 ? "+" : ""}${q.changePct.toFixed(2)}%</span>`;
+    });
+  });
+
+  renderNovidades();
+}
+
+// ---- Edição de item da carteira ----
+let editingHoldingId = null;
+
+function startEditHolding(h) {
+  editingHoldingId = h.id;
+  document.getElementById("hAtivo").value = h.ativo;
+  document.getElementById("hQtd").value = h.qtd || "";
+  document.getElementById("hPreco").value = h.preco || "";
+  document.getElementById("hAdd").textContent = "Salvar alteração";
+  const form = document.querySelector(".holdings-form");
+  form.classList.add("editing");
+  let cancelBtn = document.getElementById("hCancelEdit");
+  if (!cancelBtn) {
+    cancelBtn = document.createElement("button");
+    cancelBtn.id = "hCancelEdit";
+    cancelBtn.className = "btn-cancel-edit";
+    cancelBtn.textContent = "Cancelar edição";
+    cancelBtn.addEventListener("click", cancelEditHolding);
+    form.appendChild(cancelBtn);
+  }
+  cancelBtn.style.display = "inline";
+  document.getElementById("hAtivo").focus();
+}
+
+function cancelEditHolding() {
+  editingHoldingId = null;
+  document.getElementById("hAtivo").value = "";
+  document.getElementById("hQtd").value = "";
+  document.getElementById("hPreco").value = "";
+  document.getElementById("hAdd").textContent = "Adicionar à carteira";
+  document.querySelector(".holdings-form").classList.remove("editing");
+  const cancelBtn = document.getElementById("hCancelEdit");
+  if (cancelBtn) cancelBtn.style.display = "none";
+}
+
+document.getElementById("hAdd").addEventListener("click", () => {
+  const ativo = document.getElementById("hAtivo").value.trim();
+  if (!ativo) return;
+  const qtd = document.getElementById("hQtd").value.trim();
+  const preco = document.getElementById("hPreco").value.trim();
+  const portfolio = loadPortfolio();
+  if (editingHoldingId) {
+    const idx = portfolio.findIndex(h => String(h.id) === String(editingHoldingId));
+    if (idx >= 0) portfolio[idx] = Object.assign({}, portfolio[idx], { ativo, qtd, preco });
+    savePortfolio(portfolio);
+    cancelEditHolding();
+  } else {
+    portfolio.push({ id: Date.now() + "-" + Math.random().toString(36).slice(2, 7), ativo, qtd, preco });
+    savePortfolio(portfolio);
+    document.getElementById("hAtivo").value = "";
+    document.getElementById("hQtd").value = "";
+    document.getElementById("hPreco").value = "";
+  }
+  renderPortfolio();
+  renderHeader();
+});
+
+// ---- Q&A interativo ----
+function buildPrompt(question) {
+  return "Você é um assistente que ajuda o usuário (Yan) a interpretar resumos de discussões dos analistas da comunidade Finclub (Finclass) sobre ações, fundos de investimento, fundos imobiliários, investimentos internacionais, renda fixa e criptoativos.\n" +
+    "Você recebeu dois blocos de dados: (1) a base de conhecimento KB, em JSON, com as recomendações extraídas das lives mais recentes por categoria; (2) a carteira atual do usuário, em JSON (ativo, quantidade, preço médio).\n" +
+    "Responda SOMENTE com base nesses dados. Se a pergunta for sobre algo que não está na base de conhecimento, diga claramente que não há recomendação registrada sobre isso nas discussões mais recentes do Finclub, em vez de inventar.\n" +
+    "Nunca dê conselho de investimento definitivo — apresente o que os analistas disseram, contextualize com a carteira do usuário quando relevante, e deixe a decisão final para ele.\n" +
+    "Seja direto, objetivo e em português, sem floreios.\n\n" +
+    "Pergunta do usuário: " + question;
+}
+
+function extractText(res) {
+  if (typeof res === "string") return res;
+  if (!res) return "";
+  if (res.text) return res.text;
+  if (Array.isArray(res.content)) return res.content.map(c => c.text || "").join("\n");
+  if (typeof res.content === "string") return res.content;
+  try { return JSON.stringify(res); } catch (e) { return String(res); }
+}
+
+function escapeHtml(s) {
+  return (s || "").toString().replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+document.getElementById("qaSubmit").addEventListener("click", async () => {
+  const input = document.getElementById("qaInput");
+  const question = input.value.trim();
+  if (!question) return;
+  const answerEl = document.getElementById("qaAnswer");
+  const loadingDiv = document.createElement("div");
+  loadingDiv.className = "qa-loading";
+  loadingDiv.textContent = "Consultando a base do Finclub...";
+  answerEl.prepend(loadingDiv);
+
+  try {
+    if (!window.cowork || !window.cowork.askClaude) throw new Error("askClaude indisponível");
+    const prompt = buildPrompt(question);
+    const res = await window.cowork.askClaude(prompt, [JSON.stringify(KB), JSON.stringify(loadPortfolio())]);
+    const text = extractText(res);
+    loadingDiv.remove();
+    const item = document.createElement("div");
+    item.className = "qa-history-item";
+    item.innerHTML = `<div class="qa-response"><strong>Pergunta:</strong> ${escapeHtml(question)}<br><br>${escapeHtml(text).replace(/\n/g, "<br>")}</div>`;
+    answerEl.prepend(item);
+    input.value = "";
+  } catch (e) {
+    loadingDiv.textContent = "Não consegui consultar agora. Tente de novo em alguns segundos.";
+    loadingDiv.className = "qa-error";
+  }
+});
+
+// ---- Inicialização ----
+renderHeader();
+renderCategories();
+renderPortfolio();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js").catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
